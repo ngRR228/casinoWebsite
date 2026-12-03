@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Neon Casino</title>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    :root { --bg: #080b18; --panel: #11162a; --panel2: #171d35; --text: #f7f8ff; --muted: #9ba4c5; --accent: #8b5cf6; --cyan: #22d3ee; --green: #34d399; --red: #fb7185; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; font-family: Inter, Arial, sans-serif; color: var(--text); background: radial-gradient(circle at 15% 10%, #1d1a50 0, transparent 28%), radial-gradient(circle at 90% 80%, #0c4a5b 0, transparent 24%), var(--bg); }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .container { width: min(1120px, calc(100% - 32px)); margin: 0 auto; }
+    .nav { height: 72px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,.08); }
+    .brand { font-size: 22px; font-weight: 900; letter-spacing: 1px; }
+    .brand span { color: var(--cyan); }
+    .nav-actions { display: flex; align-items: center; gap: 12px; }
+    .balance { padding: 9px 13px; border: 1px solid rgba(52,211,153,.25); border-radius: 10px; color: var(--green); background: rgba(52,211,153,.08); font-weight: 800; }
+    .btn { border: 0; border-radius: 10px; padding: 11px 16px; color: white; background: linear-gradient(135deg, #7c3aed, #4f46e5); font-weight: 800; transition: transform .15s, opacity .15s; }
+    .btn:hover { transform: translateY(-1px); }
+    .btn:disabled { cursor: not-allowed; opacity: .55; transform: none; }
+    .btn-secondary { background: var(--panel2); border: 1px solid rgba(255,255,255,.1); }
+    .btn-danger { background: rgba(251,113,133,.12); color: #fecdd3; border: 1px solid rgba(251,113,133,.2); }
+    .auth-wrap { min-height: 100vh; display: grid; place-items: center; padding: 32px 16px; }
+    .auth-card { width: min(440px, 100%); padding: 32px; border: 1px solid rgba(255,255,255,.1); border-radius: 18px; background: rgba(17,22,42,.94); box-shadow: 0 24px 70px rgba(0,0,0,.35); }
+    .auth-card h1 { margin: 8px 0 6px; font-size: 30px; }
+    .auth-card p { color: var(--muted); margin: 0 0 24px; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; background: var(--bg); padding: 4px; border-radius: 10px; margin-bottom: 20px; }
+    .tab { border: 0; border-radius: 8px; padding: 10px; color: var(--muted); background: transparent; font-weight: 800; }
+    .tab.active { color: white; background: var(--panel2); }
+    .field { display: grid; gap: 7px; margin-bottom: 14px; }
+    .field label { color: #cbd1ea; font-size: 14px; }
+    .field input { width: 100%; border: 1px solid rgba(255,255,255,.1); border-radius: 10px; outline: none; padding: 12px 13px; color: white; background: #0b0f21; }
+    .field input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(139,92,246,.12); }
+    .auth-card .btn { width: 100%; margin-top: 6px; }
+    .error { margin: 10px 0 0; padding: 10px 12px; border-radius: 8px; color: #fecdd3; background: rgba(251,113,133,.1); border: 1px solid rgba(251,113,133,.18); }
+    .main { padding: 32px 0 50px; }
+    .hero { display: grid; grid-template-columns: 1.15fr .85fr; gap: 20px; }
+    .panel { border: 1px solid rgba(255,255,255,.08); border-radius: 16px; background: rgba(17,22,42,.88); }
+    .game { padding: 28px; text-align: center; }
+    .game h2 { margin: 0 0 20px; }
+    .reels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 560px; margin: 0 auto 22px; }
+    .reel { min-height: 150px; display: grid; place-items: center; border-radius: 14px; border: 1px solid rgba(255,255,255,.11); background: linear-gradient(145deg, #1d2442, #0d1122); font-size: 62px; box-shadow: inset 0 -12px 30px rgba(0,0,0,.25); }
+    .reel.spinning { animation: pulse .18s infinite alternate; }
+    @keyframes pulse { from { transform: scale(.96); } to { transform: scale(1.02); } }
+    .game-controls { max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+    .game-controls input { width: 100%; border: 1px solid rgba(255,255,255,.1); border-radius: 10px; padding: 12px; outline: none; color: white; background: #090d1c; }
+    .result { min-height: 24px; margin: 16px 0 0; font-weight: 800; color: var(--cyan); }
+    .side { padding: 20px; }
+    .side h3 { margin: 0 0 16px; }
+    .profile-row { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-bottom: 1px solid rgba(255,255,255,.07); color: var(--muted); }
+    .profile-row strong { color: white; }
+    .deposit { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 16px; }
+    .deposit input { width: 100%; border: 1px solid rgba(255,255,255,.1); border-radius: 10px; padding: 11px; outline: none; color: white; background: #090d1c; }
+    .history { margin-top: 20px; padding: 20px; }
+    .history-head { display: flex; justify-content: space-between; align-items: center; }
+    .history-head h3 { margin: 0; }
+    .transactions { margin-top: 14px; }
+    .transaction { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid rgba(255,255,255,.07); }
+    .tx-icon { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 10px; background: var(--panel2); }
+    .tx-main strong { display: block; }
+    .tx-main span { color: var(--muted); font-size: 13px; }
+    .tx-amount { font-weight: 900; }
+    .positive { color: var(--green); }
+    .negative { color: var(--red); }
+    .empty { padding: 24px 0 8px; color: var(--muted); text-align: center; }
+    @media (max-width: 760px) { .hero { grid-template-columns: 1fr; } .reel { min-height: 112px; font-size: 44px; } .nav { height: auto; padding: 14px 0; } }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useEffect, useState } = React;
+
+    function App() {
+      const [token, setToken] = useState(localStorage.getItem("casino_token") || "");
+      const [user, setUser] = useState(null);
+
+      useEffect(() => {
+        if (!token) return;
+        fetch("/api/profile", { headers: { Authorization: `Bearer ${token}` } })
+          .then(async response => {
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error);
+            setUser(data.user);
+          })
+          .catch(() => {
+            localStorage.removeItem("casino_token");
+            setToken("");
+          });
+      }, [token]);
+
+      function login(tokenValue, nextUser) {
+        localStorage.setItem("casino_token", tokenValue);
+        setToken(tokenValue);
+        setUser(nextUser);
+      }
+
+      function logout() {
+        localStorage.removeItem("casino_token");
+        setToken("");
+        setUser(null);
+      }
+
+      if (!token) return <AuthScreen onLogin={login} />;
+      if (!user) return <div className="auth-wrap"><div className="balance">Загрузка кабинета...</div></div>;
+
+      return <Dashboard token={token} user={user} setUser={setUser} onLogout={logout} />;
+    }
+
+    function AuthScreen({ onLogin }) {
+      const [mode, setMode] = useState("login");
+      const [name, setName] = useState("");
+      const [email, setEmail] = useState("");
+      const [password, setPassword] = useState("");
+      const [error, setError] = useState("");
+      const [loading, setLoading] = useState(false);
+
+      async function submit(event) {
+        event.preventDefault();
+        setError("");
+        setLoading(true);
+
+        try {
+          const body = mode === "register" ? { name, email, password } : { email, password };
+          const response = await fetch(`/api/${mode === "register" ? "register" : "login"}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body)
+          });
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.error || "Произошла ошибка");
+          onLogin(data.token, data.user);
+        } catch (requestError) {
+          setError(requestError.message);
+        } finally {
+          setLoading(false);
+        }
+      }
+
+      return (
+        <div className="auth-wrap">
+          <form className="auth-card" onSubmit={submit}>
+            <div className="brand">NEON <span>CASINO</span></div>
+            <h1>{mode === "login" ? "Добро пожаловать" : "Создать аккаунт"}</h1>
+            <p>{mode === "login" ? "Войдите в личный кабинет" : "Регистрация занимает несколько секунд"}</p>
+            <div className="tabs">
+              <button type="button" className={`tab ${mode === "login" ? "active" : ""}`} onClick={() => { setMode("login"); setError(""); }}>Вход</button>
+              <button type="button" className={`tab ${mode === "register" ? "active" : ""}`} onClick={() => { setMode("register"); setError(""); }}>Регистрация</button>
+            </div>
+            {mode === "register" && (
+              <div className="field">
+                <label>Имя</label>
+                <input value={name} onChange={event => setName(event.target.value)} placeholder="Ваше имя" required />
+              </div>
+            )}
+            <div className="field">
+              <label>Email</label>
+              <input type="email" value={email} onChange={event => setEmail(event.target.value)} placeholder="name@example.com" required />
+            </div>
+            <div className="field">
+              <label>Пароль</label>
+              <input type="password" value={password} onChange={event => setPassword(event.target.value)} placeholder="Минимум 6 символов" required />
+            </div>
+            {error && <div className="error">{error}</div>}
+            <button className="btn" disabled={loading}>{loading ? "Подождите..." : (mode === "login" ? "Войти" : "Зарегистрироваться")}</button>
+          </form>
+        </div>
+      );
+    }
+
+    function Dashboard({ token, user, setUser, onLogout }) {
+      const [reels, setReels] = useState(["🍒", "7", "💎"]);
+      const [bet, setBet] = useState("1.00");
+      const [deposit, setDeposit] = useState("100.00");
+      const [transactions, setTransactions] = useState([]);
+      const [result, setResult] = useState("");
+      const [error, setError] = useState("");
+      const [playing, setPlaying] = useState(false);
+
+      async function apiRequest(url, options = {}) {
+        const response = await fetch(url, {
+          ...options,
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}`, ...(options.headers || {}) }
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Произошла ошибка");
+        return data;
+      }
+
+      async function loadTransactions() {
+        try {
+          const data = await apiRequest("/api/transactions");
+          setTransactions(data.transactions);
+        } catch (requestError) {
+          setError(requestError.message);
+        }
+      }
+
+      useEffect(() => { loadTransactions(); }, []);
+
+      async function addDeposit(event) {
+        event.preventDefault();
+        setError("");
+        try {
+          const data = await apiRequest("/api/deposit", { method: "POST", body: JSON.stringify({ amount: Number(deposit) }) });
+          setUser(data.user);
+          await loadTransactions();
+          setResult("Баланс успешно пополнен");
+        } catch (requestError) {
+          setError(requestError.message);
+        }
+      }
+
+      async function play() {
+        setError("");
+        setResult("");
+        setPlaying(true);
+
+        const spinInterval = setInterval(() => {
+          const symbols = ["🍒", "🍋", "🍀", "7", "💎"];
+          setReels(symbols.map(() => symbols[Math.floor(Math.random() * symbols.length)]));
+        }, 100);
+
+        try {
+          const data = await apiRequest("/api/play", { method: "POST", body: JSON.stringify({ bet: Number(bet) }) });
+          setTimeout(() => {
+            clearInterval(spinInterval);
+            setReels(data.reel);
+            setUser(data.user);
+            setResult(data.net >= 0 ? `Победа: +${data.net.toFixed(2)} ₽` : `Проигрыш: ${data.net.toFixed(2)} ₽`);
+            setPlaying(false);
+            loadTransactions();
+          }, 700);
+        } catch (requestError) {
+          clearInterval(spinInterval);
+          setPlaying(false);
+          setError(requestError.message);
+        }
+      }
+
+      return (
+        <>
+          <header className="container nav">
+            <div className="brand">NEON <span>CASINO</span></div>
+            <div className="nav-actions">
+              <div className="balance">{Number(user.balance).toFixed(2)} ₽</div>
+              <button className="btn btn-danger" onClick={onLogout}>Выйти</button>
+            </div>
+          </header>
+
+          <main className="container main">
+            <div className="hero">
+              <section className="panel game">
+                <h2>Neon Slots</h2>
+                <div className="reels">
+                  {reels.map((symbol, index) => <div key={index} className={`reel ${playing ? "spinning" : ""}`}>{symbol}</div>)}
+                </div>
+                <div className="game-controls">
+                  <input type="number" min="0.01" step="0.01" value={bet} onChange={event => setBet(event.target.value)} />
+                  <button className="btn" onClick={play} disabled={playing}>{playing ? "Крутим..." : "Крутить"}</button>
+                </div>
+                {result && <div className="result">{result}</div>}
+                {error && <div className="error">{error}</div>}
+              </section>
+
+              <aside className="panel side">
+                <h3>Личный кабинет</h3>
+                <div className="profile-row"><span>Имя</span><strong>{user.name}</strong></div>
+                <div className="profile-row"><span>Email</span><strong>{user.email}</strong></div>
+                <div className="profile-row"><span>Баланс</span><strong>{Number(user.balance).toFixed(2)} ₽</strong></div>
+                <div className="profile-row"><span>Аккаунт создан</span><strong>{new Date(user.created_at).toLocaleDateString("ru-RU")}</strong></div>
+                <form className="deposit" onSubmit={addDeposit}>
+                  <input type="number" min="0.01" max="10000" step="0.01" value={deposit} onChange={event => setDeposit(event.target.value)} required />
+                  <button className="btn">Пополнить</button>
+                </form>
+              </aside>
+            </div>
+
+            <section className="panel history">
+              <div className="history-head">
+                <h3>История операций</h3>
+                <button className="btn btn-secondary" onClick={loadTransactions}>Обновить</button>
+              </div>
+              <div className="transactions">
+                {transactions.length === 0 ? <div className="empty">Операций пока нет</div> : transactions.map(transaction => (
+                  <div className="transaction" key={transaction.id}>
+                    <div className="tx-icon">{transaction.type === "deposit" ? "↓" : "◆"}</div>
+                    <div className="tx-main">
+                      <strong>{transaction.description}</strong>
+                      <span>{new Date(transaction.created_at).toLocaleString("ru-RU")}</span>
+                    </div>
+                    <div className={`tx-amount ${Number(transaction.amount) >= 0 ? "positive" : "negative"}`}>
+                      {Number(transaction.amount) >= 0 ? "+" : ""}{Number(transaction.amount).toFixed(2)} ₽
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          </main>
+        </>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
